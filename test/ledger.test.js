@@ -494,9 +494,13 @@ test("syncs bundled fixture statements into a local SQLite ledger", async () => 
 test("syncs statement items without external IDs using deterministic fingerprints", async () => {
   const fixtureSet = await loadMonobankFixtureSet();
   const account = fixtureSet.clientInfo.accounts[0];
+  // Keep the item inside the default 90-day raw statement retention window.
+  // With the fixture's fixed date, the post-sync prune removes the raw row once
+  // the fixture is older than 90 days, and the second run counts an update.
   const windowStatementItem = {
     ...fixtureSet.statements[account.id][0],
     id: undefined,
+    time: Math.trunc(Date.now() / 1000) - 24 * 60 * 60,
   };
   const adapter = {
     async getClientInfo() {
